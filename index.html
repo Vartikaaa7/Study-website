@@ -1,0 +1,299 @@
+<style>
+  .hyperstart-excel-section{
+    --bg:#fff;
+    --purple:#5b3df5;
+    --purple-2:#6246ff;
+    --lavender:#b9b1ff;
+
+    --ring1: rgba(210, 204, 255, 0.95);
+    --ring2: rgba(179, 170, 255, 0.95);
+
+    --text:#111827;
+    --muted:rgba(17,24,39,.45);
+
+    --size:min(560px,78vmin);
+    --dur:3.6s;
+
+    background:var(--bg);
+    display:grid;
+    place-items:center;
+    padding:24px;
+    font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  }
+
+  .hyperstart-excel-section *{ box-sizing:border-box; }
+
+  .hyperstart-excel-section .stage{
+    width:var(--size);
+    height:var(--size);
+    position:relative;
+  }
+
+  /* ===== Center pop ===== */
+  .hyperstart-excel-section .orbit{
+    position:absolute;
+    inset:50%;
+    width:0;height:0;
+  }
+
+  .hyperstart-excel-section .center{
+    position:absolute;
+    width:176px;height:176px;
+    border-radius:999px;
+    left:0;top:0;
+    transform: translate(-50%,-50%) scale(.88);
+    background:var(--lavender);
+    box-shadow:
+      0 22px 46px rgba(91,61,245,.16),
+      0 12px 24px rgba(91,61,245,.10);
+    display:grid;
+    place-items:center;
+    animation:hse_centerPop var(--dur) ease-in-out infinite;
+  }
+
+  @keyframes hse_centerPop{
+    0%   { transform:translate(-50%,-50%) scale(.90); background:var(--lavender); }
+    18%  { transform:translate(-50%,-50%) scale(.98); background:var(--purple-2); }
+    28%  { transform:translate(-50%,-50%) scale(1);   background:var(--purple); }
+    100% { transform:translate(-50%,-50%) scale(1);   background:var(--purple); }
+  }
+
+  .hyperstart-excel-section .logo{ width:74px;height:74px; opacity:.98; }
+
+  /* ===== Ring draw (START FROM RIGHT) ===== */
+  .hyperstart-excel-section .ringWrap{
+    position:absolute;
+    width:332px;height:332px;
+    left:0;top:0;
+    transform:translate(-50%,-50%) scale(.86);
+    opacity:0;
+    filter: drop-shadow(0 18px 30px rgba(91,61,245,.14));
+    animation:hse_ringIn var(--dur) ease-in-out infinite;
+  }
+
+  @keyframes hse_ringIn{
+    0%,26% { opacity:0; transform:translate(-50%,-50%) scale(.82); }
+    40%    { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100%   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  }
+
+  .hyperstart-excel-section .ring{
+    width:100%;
+    height:100%;
+    /* IMPORTANT: start at RIGHT (3 o’clock) */
+    transform: rotate(0deg);
+  }
+
+  .hyperstart-excel-section .ring circle{
+    fill:none;
+    stroke:url(#hseRingGrad);
+    stroke-width:24;
+    stroke-linecap:round;
+
+    /* circumference ~ 2πr (r=144 => ~905). keep a bit extra */
+    stroke-dasharray: 920;
+    stroke-dashoffset: 920;
+
+    animation:hse_draw var(--dur) ease-in-out infinite;
+  }
+
+  /* Center pop first, then draw */
+  @keyframes hse_draw{
+    0%,30% { stroke-dashoffset:920; opacity:.25; }
+    45%    { stroke-dashoffset:690; opacity:1; }  /* small progress (right area) */
+    60%    { stroke-dashoffset:420; }
+    75%    { stroke-dashoffset:210; }
+    100%   { stroke-dashoffset:0; }
+  }
+
+  /* ===== Icons (fixed, pop as ring reaches them) ===== */
+  .hyperstart-excel-section .icons{
+    position:absolute;
+    left:0;top:0;
+    width:332px;height:332px;
+    transform:translate(-50%,-50%) scale(.86);
+    pointer-events:none;
+  }
+
+  .hyperstart-excel-section .icon{
+    position:absolute;
+    width:44px;height:44px;
+    border-radius:999px;
+    background:var(--purple);
+    display:grid;
+    place-items:center;
+    box-shadow:0 10px 22px rgba(91,61,245,.22);
+
+    opacity:0;
+    transform:scale(.86);
+    animation:hse_pop var(--dur) ease-in-out infinite;
+    animation-fill-mode: both;
+  }
+
+  .hyperstart-excel-section .icon svg{
+    width:22px;height:22px;
+    fill:#fff;
+    opacity:.96;
+  }
+
+  @keyframes hse_pop{
+    0%,60% { opacity:0; transform:scale(.86); }
+    68%    { opacity:1; transform:scale(1); }
+    100%   { opacity:1; transform:scale(1); }
+  }
+
+  /* POP ORDER: right first, then rb, bottom, lb, left, top */
+  .hyperstart-excel-section .icon.right { animation-delay: 0.00s; }
+  .hyperstart-excel-section .icon.rb    { animation-delay: 0.18s; }
+  .hyperstart-excel-section .icon.bottom{ animation-delay: 0.36s; }
+  .hyperstart-excel-section .icon.lb    { animation-delay: 0.54s; }
+  .hyperstart-excel-section .icon.left  { animation-delay: 0.72s; }
+  .hyperstart-excel-section .icon.top   { animation-delay: 0.90s; }
+
+  /* positions */
+  .hyperstart-excel-section .i-top   { left:50%; top:-8px; transform:translate(-50%,0) scale(.86); }
+  .hyperstart-excel-section .i-right { right:-8px; top:24%; }
+  .hyperstart-excel-section .i-rb    { right:10%; bottom:-10px; }
+  .hyperstart-excel-section .i-bot   { left:50%; bottom:-12px; transform:translate(-50%,0) scale(.86); }
+  .hyperstart-excel-section .i-lb    { left:10%; bottom:-10px; }
+  .hyperstart-excel-section .i-left  { left:-8px; top:62%; }
+
+  /* ===== Labels (match icon reveal timing) ===== */
+  .hyperstart-excel-section .label{
+    position:absolute;
+    width:220px;
+    line-height:1.15;
+    opacity:0;
+    transform:translateY(6px);
+    pointer-events:none;
+    animation:hse_labelPop var(--dur) ease-in-out infinite;
+    animation-fill-mode: both;
+  }
+
+  .hyperstart-excel-section .label b{
+    display:block;
+    font-size:13px;
+    color:var(--text);
+    margin-bottom:6px;
+  }
+  .hyperstart-excel-section .label span{
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  @keyframes hse_labelPop{
+    0%,60% { opacity:0; transform:translateY(6px); filter:blur(.6px); }
+    70%    { opacity:1; transform:translateY(0px); filter:blur(0); }
+    100%   { opacity:1; transform:translateY(0px); filter:blur(0); }
+  }
+
+  /* label positions */
+  .hyperstart-excel-section .t  { top:0; left:50%; transform:translate(-50%,6px); text-align:center; }
+  .hyperstart-excel-section .r  { top:30%; right:-10px; text-align:left; }
+  .hyperstart-excel-section .rb { bottom:28%; right:-10px; text-align:left; }
+  .hyperstart-excel-section .b  { bottom:0; left:50%; transform:translate(-50%,6px); text-align:center; }
+  .hyperstart-excel-section .lb { bottom:28%; left:-10px; text-align:right; }
+  .hyperstart-excel-section .l  { top:30%; left:-10px; text-align:right; }
+
+  /* label pop order synced with icons */
+  .hyperstart-excel-section .label.right { animation-delay: 0.00s; }
+  .hyperstart-excel-section .label.rb    { animation-delay: 0.18s; }
+  .hyperstart-excel-section .label.bottom{ animation-delay: 0.36s; }
+  .hyperstart-excel-section .label.lb    { animation-delay: 0.54s; }
+  .hyperstart-excel-section .label.left  { animation-delay: 0.72s; }
+  .hyperstart-excel-section .label.top   { animation-delay: 0.90s; }
+
+  @media (max-width:520px){
+    .hyperstart-excel-section .label{ width:170px; }
+    .hyperstart-excel-section .r,
+    .hyperstart-excel-section .rb{ right:-2px; }
+    .hyperstart-excel-section .l,
+    .hyperstart-excel-section .lb{ left:-2px; }
+  }
+</style>
+
+<section class="hyperstart-excel-section">
+  <div class="stage">
+
+    <!-- Labels (IMPORTANT: added order classes) -->
+    <div class="label top t">
+      <b>Streamline Legal Intake</b>
+      <span>Route requests and collect accurate data from the start.</span>
+    </div>
+
+    <div class="label right r">
+      <b>Self-Serve First Drafts</b>
+      <span>Enable teams to draft contracts that understand your content.</span>
+    </div>
+
+    <div class="label rb rb">
+      <b>AI-Review &amp; Negotiation</b>
+      <span>Let redlines do themselves surgically as you negotiate with power.</span>
+    </div>
+
+    <div class="label bottom b">
+      <b>Secure Signatures</b>
+      <span>Approve and agree on contracts faster, flawlessly, and with foresight.</span>
+    </div>
+
+    <div class="label lb lb">
+      <b>AI-Built Repository</b>
+      <span>Query in natural language and locate critical data in seconds.</span>
+    </div>
+
+    <div class="label left l">
+      <b>Monitor Performance</b>
+      <span>Stay ahead of obligations and deadlines. Realize revenue faster.</span>
+    </div>
+
+    <div class="orbit">
+      <div class="ringWrap">
+        <svg class="ring" viewBox="0 0 332 332" aria-hidden="true">
+          <defs>
+            <linearGradient id="hseRingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(210, 204, 255, 0.95)" />
+              <stop offset="100%" stop-color="rgba(179, 170, 255, 0.95)" />
+            </linearGradient>
+          </defs>
+          <circle cx="166" cy="166" r="144"></circle>
+        </svg>
+      </div>
+
+      <!-- Icons (IMPORTANT: added order classes) -->
+      <div class="icons" aria-hidden="true">
+        <div class="icon top i-top">
+          <svg viewBox="0 0 24 24"><path d="M7 3h7l3 3v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
+        </div>
+
+        <div class="icon right i-right">
+          <svg viewBox="0 0 24 24"><path d="M7 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>
+        </div>
+
+        <div class="icon rb i-rb">
+          <svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 11-14h-8z"/></svg>
+        </div>
+
+        <div class="icon bottom i-bot">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4z"/></svg>
+        </div>
+
+        <div class="icon lb i-lb">
+          <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16z"/></svg>
+        </div>
+
+        <div class="icon left i-left">
+          <svg viewBox="0 0 24 24"><path d="M12 6a6 6 0 0 1 5.3 3.2V13h-5.5l1.8-1.8A4 4 0 1 0 12 16v2a6 6 0 1 1 0-12z"/></svg>
+        </div>
+      </div>
+
+      <!-- Center logo placeholder -->
+      <div class="center" aria-label="Center logo">
+        <svg class="logo" viewBox="0 0 96 96" aria-hidden="true">
+          <rect x="18" y="28" width="10" height="40" rx="3" fill="#fff"></rect>
+          <path d="M62 30c-2 10-5 14-15 16 10 2 13 6 15 16 2-10 5-14 15-16-10-2-13-6-15-16z" fill="#fff"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
